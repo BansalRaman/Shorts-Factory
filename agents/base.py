@@ -1,19 +1,11 @@
-import google.generativeai as genai
+from groq import Groq 
 import config
 
-genai.configure(api_key=config.GEMINI_API_KEY)
-
-_MODEL_NAME = "gemini-2.0-flash"  # fast + free-tier friendly
-
-
-def call_llm(prompt: str, temperature: float = 0.9) -> str:
-    """Single LLM call. Raises on failure so callers can decide how to handle it."""
-    model = genai.GenerativeModel(_MODEL_NAME)
-    response = model.generate_content(
-        prompt,
-        generation_config=genai.types.GenerationConfig(temperature=temperature),
-    )
-    return response.text.strip()
+_client = Groq(api_key=config.GROQ_API_KEY)
+_MODEL_NAME = "llama-3.3-70b-versatile"
+def call_llm(prompt: str, temperature: float = 0.9) -> str: 
+    response = _client.chat.completions.create( model=_MODEL_NAME, messages=[{"role": "user", "content": prompt}], temperature=min(max(temperature, 0.0), 2.0), ) 
+    return response.choices[0].message.content.strip() 
 
 
 def generate_candidates(prompt_template: str, n: int, personas: list[str]) -> list[str]:
