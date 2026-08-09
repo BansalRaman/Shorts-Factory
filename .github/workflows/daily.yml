@@ -1,0 +1,43 @@
+name: Daily Shorts Pipeline
+
+on:
+  schedule:
+    # 09:00 UTC daily — adjust to your preferred posting time
+    - cron: "0 9 * * *"
+  workflow_dispatch: {}  # lets you also trigger it manually from the Actions tab
+
+jobs:
+  generate-and-upload:
+    runs-on: ubuntu-latest
+    timeout-minutes: 90
+    env:
+      GEMINI_API_KEY: ${{ secrets.GEMINI_API_KEY }}
+      PEXELS_API_KEY: ${{ secrets.PEXELS_API_KEY }}
+      PIXABAY_API_KEY: ${{ secrets.PIXABAY_API_KEY }}
+      VIDEOS_PER_DAY: "5"   # bump to 10 once your YouTube API quota increase is approved
+      NUM_AGENTS: "3"
+
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.11"
+
+      - name: Install ffmpeg
+        run: sudo apt-get update && sudo apt-get install -y ffmpeg
+
+      - name: Install Python deps
+        run: pip install -r requirements.txt
+
+      - name: Write YouTube OAuth files from secrets
+        run: |
+          echo '${{ secrets.YT_CLIENT_SECRET }}' > client_secret.json
+          echo '${{ secrets.YT_TOKEN }}' > token.json
+
+      - name: Run pipeline
+        run: python orchestrator.py
+
+      - name: Clean up credentials
+        if: always()
+        run: rm -f client_secret.json token.json
