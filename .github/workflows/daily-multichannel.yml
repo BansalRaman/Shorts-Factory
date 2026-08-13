@@ -1,0 +1,73 @@
+name: Daily Shorts Pipeline (Multi-Channel)
+
+on:
+  schedule:
+    - cron: "0 9 * * *"   # 09:00 UTC daily — adjust to your preferred posting time
+  workflow_dispatch: {}    # lets you trigger manually from the Actions tab
+
+jobs:
+  generate-and-upload:
+    runs-on: ubuntu-latest
+    timeout-minutes: 90
+    strategy:
+      fail-fast: false   # one channel failing shouldn't cancel the others
+      matrix:
+        include:
+          # Weird Gamer keeps its original secret names, so suffix is blank
+          - id: "weirdgamer"
+            secret_suffix: ""
+            niches: "weird gaming facts and trivia|funny gaming fails|obscure game history|surprising esports moments|hidden game secrets"
+          - id: "4444"
+            secret_suffix: "_4444"
+            niches: "surprising science facts|weird history facts|mind-blowing space facts|strange animal facts|obscure world records"
+          - id: "4thsem"
+            secret_suffix: "_4thsem"
+            niches: "relatable gaming fails|casual gamer struggles|funny in-game moments|beginner gaming tips|gaming rage moments"
+          - id: "sem1"
+            secret_suffix: "_sem1"
+            niches: "viral internet moments|surprising trending stories|oddly satisfying clips explained|internet drama recaps|weird viral facts"
+          - id: "want"
+            secret_suffix: "_want"
+            niches: "cozy/relaxing gaming moments|simple gaming tips|low-stress gaming content|beginner-friendly game facts|chill gaming commentary"
+          - id: "210164"
+            secret_suffix: "_210164"
+            niches: "relatable gaming fails|casual gamer struggles|funny in-game moments|beginner gaming tips|gaming rage moments"
+          - id: "710"
+            secret_suffix: "_710"
+            niches: "surprising entrepreneur stories|startup failure lessons|business history facts|founder origin stories|surprising company facts"
+          - id: "nobody"
+            secret_suffix: "_nobody"
+            niches: "must-watch surprising facts|unbelievable true stories|jaw-dropping moments explained|weird but true facts|shocking everyday facts"
+
+    env:
+      GROQ_API_KEY: ${{ secrets[format('GROQ_API_KEY{0}', matrix.secret_suffix)] }}
+      PEXELS_API_KEY: ${{ secrets[format('PEXELS_API_KEY{0}', matrix.secret_suffix)] }}
+      PIXABAY_API_KEY: ${{ secrets[format('PIXABAY_API_KEY{0}', matrix.secret_suffix)] }}
+      VIDEOS_PER_DAY: "5"
+      NUM_AGENTS: "3"
+      NICHE_POOL: ${{ matrix.niches }}
+
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.11"
+
+      - name: Install ffmpeg
+        run: sudo apt-get update && sudo apt-get install -y ffmpeg
+
+      - name: Install Python deps
+        run: pip install -r requirements.txt
+
+      - name: Write this channel's YouTube OAuth files from secrets
+        run: |
+          echo '${{ secrets[format('YT_CLIENT_SECRET{0}', matrix.secret_suffix)] }}' > client_secret.json
+          echo '${{ secrets[format('YT_TOKEN{0}', matrix.secret_suffix)] }}' > token.json
+
+      - name: Run pipeline for ${{ matrix.id }}
+        run: python orchestrator.py
+
+      - name: Clean up credentials
+        if: always()
+        run: rm -f client_secret.json token.json

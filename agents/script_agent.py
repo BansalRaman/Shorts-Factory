@@ -18,10 +18,18 @@ Length must fit ~30 seconds spoken (roughly 70-90 words).
 """
 
 
-def write_script(topic_hint: str | None = None) -> dict:
-    topic_line = f"Topic seed: {topic_hint}" if topic_hint else "Pick any strong topic yourself."
+def write_script(niche: str, trending_topic: str | None = None) -> dict:
+    if trending_topic:
+        topic_line = (
+            f"This is currently trending right now: \"{trending_topic}\". "
+            f"If you can genuinely connect it to the niche below, do so — it'll ride real search/interest momentum. "
+            f"If the connection would feel forced, ignore it and just write a strong script for the niche instead."
+        )
+    else:
+        topic_line = "Pick any strong topic yourself within the niche."
+
     prompt = f"""
-Write a script for a YouTube Short in the niche: {config.NICHE}.
+Write a script for a YouTube Short in the niche: {niche}.
 {topic_line}
 
 Requirements:
@@ -35,5 +43,7 @@ Requirements:
 
     return {
         "script": best,
+        "niche": niche,
+        "trending_topic": trending_topic,
         "candidates_considered": len(candidates),
     }

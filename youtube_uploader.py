@@ -10,13 +10,13 @@ from googleapiclient.http import MediaFileUpload
 SCOPES = ["https://www.googleapis.com/auth/youtube.upload"]
 
 
-def authorize():
-    """Run this ONCE, locally, to produce token.json. Never runs in CI."""
-    flow = InstalledAppFlow.from_client_secrets_file("client_secret.json", SCOPES)
+def authorize(client_secret_path: str = "client_secret.json", token_out_path: str = "token.json"):
+    """Run this ONCE per channel, locally, to produce a token file."""
+    flow = InstalledAppFlow.from_client_secrets_file(client_secret_path, SCOPES)
     creds = flow.run_local_server(port=0)
-    with open("token.json", "w") as f:
+    with open(token_out_path, "w") as f:
         f.write(creds.to_json())
-    print("Saved token.json — copy its contents into the YT_TOKEN GitHub secret.")
+    print(f"Saved {token_out_path} — copy its contents into that channel's YT_TOKEN_<id> GitHub secret.")
 
 
 def _load_credentials() -> Credentials:
@@ -54,6 +54,8 @@ def upload_video(file_path: str, title: str, description: str, tags: list[str]) 
 if __name__ == "__main__":
     parser = argparse.ArgumentParser()
     parser.add_argument("--authorize", action="store_true", help="One-time local OAuth setup")
+    parser.add_argument("--client-secret", default="client_secret.json", help="Path to this channel's client_secret.json")
+    parser.add_argument("--token-out", default="token.json", help="Where to save this channel's token")
     args = parser.parse_args()
     if args.authorize:
-        authorize()
+        authorize(args.client_secret, args.token_out)

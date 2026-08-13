@@ -1,5 +1,6 @@
 import argparse
 import os
+import random
 import shutil
 import time
 
@@ -10,18 +11,24 @@ from agents.footage_fetcher import fetch_all
 from agents.voice_agent import generate_voiceover
 from agents.music_agent import pick_music
 from agents.metadata_agent import generate_metadata
+from agents.trending_agent import get_trending_topics
 from video_builder import build_video
 from youtube_uploader import upload_video
 
 
-def run_one(index: int, do_upload: bool) -> bool:
+def run_one(index: int, do_upload: bool, trending_pool: list[str]) -> bool:
     run_dir = os.path.join(config.WORK_DIR, f"video_{index}_{int(time.time())}")
     os.makedirs(run_dir, exist_ok=True)
 
-    print(f"\n=== Video {index} ===")
+    niche = random.choice(config.NICHE_POOL)
+    use_trending = trending_pool and random.random() < config.TRENDING_MIX_RATIO
+    trending_topic = random.choice(trending_pool) if use_trending else None
+
+    print(f"\n=== Video {index} === (niche: {niche}"
+          f"{', trending: ' + trending_topic if trending_topic else ''})")
     try:
         print("[1/6] Writing script (competing agents + judge)...")
-        script_result = write_script()
+        script_result = write_script(niche, trending_topic)
         script = script_result["script"]
         print(f"  -> {script[:80]}...")
 
@@ -82,9 +89,14 @@ def main():
 
     os.makedirs(config.WORK_DIR, exist_ok=True)
 
+    print("Fetching today's trending topics...")
+    trending_pool = get_trending_topics()
+    print(f"  -> {len(trending_pool)} trending topics available"
+          f"{' (fetch failed or empty, running niche-only)' if not trending_pool else ''}")
+
     succeeded = 0
     for i in range(args.count):
-        if run_one(i, do_upload=not args.no_upload):
+        if run_one(i, do_upload=not args.no_upload, trending_pool=trending_pool):
             succeeded += 1
 
     print(f"\nDone. {succeeded}/{args.count} videos completed.")

@@ -1,0 +1,29 @@
+[33mcommit e3eeefafdd9a89f6db225e6de6783239c997e035[m[33m ([m[1;36mHEAD[m[33m -> [m[1;32mmain[m[33m)[m
+Author: BansalRaman <ramanbansal278@gmail.com>
+Date:   Thu Aug 13 12:38:22 2026 +0530
+
+    add niche mixing, trending topics, multi-channel workflow
+
+ .github/workflows/daily-multichannel.yml           | 73 [32m++++++++++++++++++++++[m
+ .../workflows/{daily.yml => daily.yml.disabled}    |  0
+ agents/script_agent.py                             | 16 [32m++++[m[31m-[m
+ agents/trending_agent.py                           | 19 [32m++++++[m
+ assets/accounts_data/client_secret_210164.json     |  1 [32m+[m
+ assets/accounts_data/client_secret_4444.json       |  1 [32m+[m
+ assets/accounts_data/client_secret_4thsem.json     |  1 [32m+[m
+ assets/accounts_data/client_secret_710.json        |  1 [32m+[m
+ assets/accounts_data/client_secret_nobody.json     |  1 [32m+[m
+ assets/accounts_data/client_secret_sem1.json       |  1 [32m+[m
+ assets/accounts_data/client_secret_want.json       |  1 [32m+[m
+ assets/accounts_data/token_210164.json             |  1 [32m+[m
+ assets/accounts_data/token_4444.json               |  1 [32m+[m
+ assets/accounts_data/token_4thsem.json             |  1 [32m+[m
+ assets/accounts_data/token_710.json                |  1 [32m+[m
+ assets/accounts_data/token_nobody.json             |  1 [32m+[m
+ assets/accounts_data/token_sem1.json               |  1 [32m+[m
+ assets/accounts_data/token_want.json               |  1 [32m+[m
+ config.py                                          | 14 [32m++++[m[31m-[m
+ orchestrator.py                                    | 20 [32m++++[m[31m--[m
+ requirements.txt                                   |  1 [32m+[m
+ youtube_uploader.py                                | 14 [32m+++[m[31m--[m
+ 22 files changed, 155 insertions(+), 16 deletions(-)
