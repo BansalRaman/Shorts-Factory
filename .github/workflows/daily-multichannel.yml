@@ -43,7 +43,7 @@ jobs:
       GROQ_API_KEY: ${{ secrets[format('GROQ_API_KEY{0}', matrix.secret_suffix)] }}
       PEXELS_API_KEY: ${{ secrets[format('PEXELS_API_KEY{0}', matrix.secret_suffix)] }}
       PIXABAY_API_KEY: ${{ secrets[format('PIXABAY_API_KEY{0}', matrix.secret_suffix)] }}
-      VIDEOS_PER_DAY: "5"
+      VIDEOS_PER_DAY: "10"
       NUM_AGENTS: "3"
       NICHE_POOL: ${{ matrix.niches }}
 
